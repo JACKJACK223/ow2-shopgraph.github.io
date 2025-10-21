@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overwatch 2 Skin Trend Analysis (Final Version)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #181a1b;
+            color: #e8e6e3;
+        }
+        .chart-bar-female { background-color: #f472b6; }
+        .chart-bar-male { background-color: #60a5fa; }
+        .chart-bar-other { background-color: #a78bfa; }
+        .tooltip {
+            display: none;
+            position: absolute;
+            background-color: #2d3748;
+            color: white;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            pointer-events: none;
+            transform: translate(-50%, -110%);
+            white-space: nowrap;
+            z-index: 10;
+        }
+        .has-tooltip:hover .tooltip { display: block; }
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-6xl mx-auto bg-[#2a2c2e] p-6 rounded-2xl shadow-lg border border-gray-700">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-white mb-2">Overwatch 2 Legendary Skin Analysis (Final Version)</h1>
+            <p class="text-gray-400">The definitive breakdown of skin design trends since launch, now with a massive dataset.</p>
+        </header>
+
+        <!-- No Revealing Skins Section -->
+        <section id="no-revealing-section" class="mb-10">
+            <h2 class="text-2xl font-semibold text-center mb-4">Heroes With Zero OW2 Revealing Skins</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div id="no-revealing-female" class="bg-[#181a1b] p-4 rounded-lg border border-gray-700"></div>
+                <div id="no-revealing-male" class="bg-[#181a1b] p-4 rounded-lg border border-gray-700"></div>
+            </div>
+        </section>
+
+        <!-- TL;DR Summary Cards -->
+        <div id="summary-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10 text-center">
+            <!-- Cards will be injected here by JS -->
+        </div>
+
+        <!-- Chart Section -->
+        <section>
+            <h2 class="text-2xl font-semibold text-center mb-6">Legendary Skins by Category</h2>
+            <div id="chart-container" class="w-full h-96 bg-[#181a1b] p-6 rounded-lg border border-gray-700 flex justify-around items-end gap-4">
+                <!-- Chart bars will be injected here by JS -->
+            </div>
+            <div id="legend" class="flex justify-center items-center gap-6 mt-4">
+                <!-- Legend items will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- Observations -->
+        <section class="mt-10">
+            <h2 class="text-2xl font-semibold mb-4 text-center">Observations & Analysis</h2>
+            <div id="observations" class="space-y-4 text-gray-300 bg-[#181a1b] p-5 rounded-lg border border-gray-700">
+                <!-- Observations will be injected here by JS -->
+            </div>
+        </section>
+        
+        <!-- Notes Section -->
+        <section class="mt-10 text-sm text-gray-400">
+             <div class="bg-[#181a1b] p-5 rounded-lg border border-gray-700 space-y-3">
+                <p><strong>My Categorization Logic:</strong> A skin is marked 'Revealing' if a significant part of the character model is bare for no practical reason (midriff, thighs, arms). My rule of thumb is, "Ignoring the fantasy/sci-fi elements, would a sane person wear this for anything other than a beach party, a music festival, or a club?" If the answer is no, it's probably revealing. It would feel a lot fairer if the guys got an equal amount of poolside/summer skins, but as the data clearly shows, it's overwhelmingly a female-focused design strategy. The few revealing male skins we get are a drop in the ocean compared to the flood of female ones.</p>
+                <p><strong>Collab Skin Disclaimer:</strong> I'm not including skins that are direct cosplays of other characters (like from Cowboy Bebop or One-Punch Man). Those skins are just copying an existing design, not creating a new one for the Overwatch hero. Including them would just pad the numbers, especially the 'Revealing' category since it's mostly anime collabs.</p>
+            </div>
+        </section>
+
+        <!-- Raw Data Table -->
+        <section class="mt-10">
+             <details class="bg-[#181a1b] rounded-lg border border-gray-700">
+                <summary class="cursor-pointer p-4 text-lg font-medium text-center text-white rounded-t-lg hover:bg-gray-800 transition-colors">
+                    Click to View Full Skin Data
+                </summary>
+                <div class="p-4 border-t border-gray-700">
+                    <div class="overflow-x-auto max-h-96">
+                        <table class="min-w-full divide-y divide-gray-600">
+                            <thead class="bg-gray-800 sticky top-0">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Hero</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Skin Name</th>
+                                    <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Category</th>
+                                </tr>
+                            </thead>
+                            <tbody id="raw-data-body" class="bg-[#2a2c2e] divide-y divide-gray-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </details>
+        </section>
+    </div>
+
+    <script>
+        const skinData = [
+            // REVEALING / MODERN SKINS
+            { hero: 'Ana', name: 'Midnight Camo', category: 'Modern', gender: 'Female' },
+            { hero: 'Ana', name: 'Blue Lotus', category: 'Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Poolside', category: 'Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Lucky Cat', category: 'Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Music Festival', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Flamingo', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Storm Rider', category: 'Revealing', gender: 'Female' },
+            { hero: 'Ashe', name: 'Raijin', category: 'Revealing', gender: 'Female' },
+            { hero: 'Brigitte', name: 'LE SSERAFIM', category: 'Modern', gender: 'Female' },
+            { hero: 'Brigitte', name: 'Heart of Strength', category: 'Revealing', gender: 'Female' },
+            { hero: 'D.Va', name: 'EDM', category: 'Modern', gender: 'Female' },
+            { hero: 'D.Va', name: 'LE SSERAFIM', category: 'Revealing', gender: 'Female' },
+            { hero: 'D.Va', name: 'Porsche', category: 'Modern', gender: 'Female' },
+            { hero: 'D.Va', name: 'Streetwear', category: 'Modern', gender: 'Female' },
+            { hero: 'D.Va', name: 'Nocturna', category: 'Revealing', gender: 'Female' },
+            { hero: 'Illari', name: 'Llama Pajamas', category: 'Modern', gender: 'Female' },
+            { hero: 'Illari', name: 'Black Cat', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Illari', name: 'Fearless', category: 'Modern', gender: 'Female' },
+            { hero: 'Illari', name: 'Poolside', category: 'Revealing', gender: 'Female' },
+            { hero: 'Illari', name: 'Gothic Cat', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Mob Boss', category: 'Modern', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Black Metal', category: 'Revealing', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Heavy Metal', category: 'Revealing', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Huntress', category: 'Revealing', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Necrotic Witch', category: 'Revealing', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Poolside', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Athleisure', category: 'Modern', gender: 'Female' },
+            { hero: 'Kiriko', name: 'LE SSERAFIM', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Streetwear', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Heart of Passion', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Rainy Day', category: 'Modern', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Archangel', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Freja', category: 'Revealing', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Heart of Courage', category: 'Revealing', gender: 'Female' },
+            { hero: 'Lifeweaver', name: 'Eros', category: 'Revealing', gender: 'Male' },
+            { hero: 'Lifeweaver', name: 'Poolside', category: 'Revealing', gender: 'Male' },
+            { hero: 'Lifeweaver', name: 'Synthwave', category: 'Modern', gender: 'Male' },
+            { hero: 'Mei', name: 'Sprinkles', category: 'Modern', gender: 'Female' },
+            { hero: 'Mercy', name: 'Lifeguard', category: 'Revealing', gender: 'Female' },
+            { hero: 'Mercy', name: 'Streetwear', category: 'Modern', gender: 'Female' },
+            { hero: 'Mercy', name: 'Fallen Angel', category: 'Revealing', gender: 'Female' },
+            { hero: 'Moira', name: 'Lilith', category: 'Revealing', gender: 'Female' },
+            { hero: 'Pharah', name: 'Music Festival', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Pharah', name: 'Porsche', category: 'Modern', gender: 'Female' },
+            { hero: 'Pharah', name: 'Lifeguard', category: 'Revealing', gender: 'Female' },
+            { hero: 'Sojourn', name: 'Streetwear', category: 'Modern', gender: 'Female' },
+            { hero: 'Sombra', name: 'LE SSERAFIM', category: 'Revealing', gender: 'Female' },
+            { hero: 'Sombra', name: 'Ninja', category: 'Revealing', gender: 'Female' },
+            { hero: 'Sombra', name: 'Streetwear', category: 'Modern', gender: 'Female' },
+            { hero: 'Sombra', name: 'Music Festival', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Sombra', name: 'Blue Flame', category: 'Modern', gender: 'Female' },
+            { hero: 'Sombra', name: 'Loki', category: 'Revealing', gender: 'Female' },
+            { hero: 'Sombra', name: 'Antifragile Slay Star', category: 'Modern & Revealing', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Gardener', category: 'Modern', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Lifeguard', category: 'Revealing', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Pink Lotus', category: 'Revealing', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Ice Princess', category: 'Revealing', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Infernal Witch', category: 'Revealing', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Sin\'dorei', category: 'Revealing', gender: 'Female' },
+            { hero: 'Tracer', name: 'LE SSERAFIM', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Medusa', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Cyberdevil', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Dryad', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Wild Tracker', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Euryale', category: 'Revealing', gender: 'Female' },
+            { hero: 'Widowmaker', name: 'Heart of Grave', category: 'Revealing', gender: 'Female' },
+            { hero: 'Zarya', name: 'Workout', category: 'Modern', gender: 'Female' },
+            { hero: 'Baptiste', name: 'Archangel', category: 'Revealing', gender: 'Male' },
+            { hero: 'Cassidy', name: 'Oni', category: 'Revealing', gender: 'Male' },
+            { hero: 'Doomfist', name: 'Norse', category: 'Revealing', gender: 'Male' },
+            { hero: 'Doomfist', name: 'Toxic', category: 'Revealing', gender: 'Male' },
+            { hero: 'Genji', name: 'Crimson Summer', category: 'Modern & Revealing', gender: 'Male' },
+            { hero: 'Hanzo', name: 'Cupid', category: 'Revealing', gender: 'Male' },
+            { hero: 'Hanzo', name: 'Lovestruck', category: 'Revealing', gender: 'Male' },
+            { hero: 'Mauga', name: 'Jotunn', category: 'Revealing', gender: 'Male' },
+            { hero: 'Mauga', name: 'Bonesplitter', category: 'Revealing', gender: 'Male' },
+            { hero: 'Reaper', name: 'Streetwear', category: 'Modern', gender: 'Male' },
+            { hero: 'Reinhardt', name: 'Demon Lord', category: 'Revealing', gender: 'Male' },
+            { hero: 'Reinhardt', name: 'Poolside', category: 'Revealing', gender: 'Male' },
+            { hero: 'Roadhog', name: 'Cyclops', category: 'Revealing', gender: 'Male' },
+            { hero: 'Torbjorn', name: 'Summer Skin', category: 'Revealing', gender: 'Male' },
+            { hero: 'Wuyang', name: 'Poolside', category: 'Revealing', gender: 'Male' },
+
+            // MISC SKINS
+            { hero: 'Ana', name: 'Gilded Hunter', category: 'MISC', gender: 'Female' },
+            { hero: 'Ana', name: 'Botanist', category: 'MISC', gender: 'Female' },
+            { hero: 'Ashe', name: 'Intergalactic Smuggler', category: 'MISC', gender: 'Female' },
+            { hero: 'Brigitte', name: 'Sparkplug', category: 'MISC', gender: 'Female' },
+            { hero: 'Brigitte', name: 'Ice Queen', category: 'MISC', gender: 'Female' },
+            { hero: 'D.Va', name: 'Gentle Tokki', category: 'MISC', gender: 'Female' },
+            { hero: 'D.Va', name: 'Magical Girl', category: 'MISC', gender: 'Female' },
+            { hero: 'Echo', name: 'Gwicyn', category: 'MISC', gender: 'Female' },
+            { hero: 'Echo', name: 'Dance Machine', category: 'MISC', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Executioner', category: 'MISC', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Zeus', category: 'MISC', gender: 'Female' },
+            { hero: 'Junker Queen', name: 'Valkyrie', category: 'MISC', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Time Keeper', category: 'MISC', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Amaterasu', category: 'MISC', gender: 'Female' },
+            { hero: 'Kiriko', name: 'Witch', category: 'MISC', gender: 'Female' },
+            { hero: 'Mercy', name: 'Infinite Seer', category: 'MISC', gender: 'Female' },
+            { hero: 'Mercy', name: 'Zombie Doctor', category: 'MISC', gender: 'Female' },
+            { hero: 'Moira', name: 'Wicked', category: 'MISC', gender: 'Female' },
+            { hero: 'Moira', name: 'Plague Doctor', category: 'MISC', gender: 'Female' },
+            { hero: 'Pharah', name: 'Hades', category: 'MISC', gender: 'Female' },
+            { hero: 'Pharah', name: 'Sky Centurion', category: 'MISC', gender: 'Female' },
+            { hero: 'Sojourn', name: 'Polar', category: 'MISC', gender: 'Female' },
+            { hero: 'Sojourn', name: 'Water Warrior', category: 'MISC', gender: 'Female' },
+            { hero: 'Sombra', name: 'Jester', category: 'MISC', gender: 'Female' },
+            { hero: 'Symmetra', name: 'Magician', category: 'MISC', gender: 'Female' },
+            { hero: 'Tracer', name: 'Adventurer', category: 'MISC', gender: 'Female' },
+            { hero: 'Tracer', name: 'Ghost', category: 'MISC', gender: 'Female' },
+            { hero: 'Zarya', name: 'Apocalypse', category: 'MISC', gender: 'Female' },
+            { hero: 'Zarya', name: 'Mystic', category: 'MISC', gender: 'Female' },
+            { hero: 'Baptiste', name: 'Bounty Hunter', category: 'MISC', gender: 'Male' },
+            { hero: 'Cassidy', name: 'Space Prince', category: 'MISC', gender: 'Male' },
+            { hero: 'Cassidy', name: 'Vagabond', category: 'MISC', gender: 'Male' },
+            { hero: 'Doomfist', name: 'Thunder', category: 'MISC', gender: 'Male' },
+            { hero: 'Genji', name: 'Volcanic', category: 'MISC', gender: 'Male' },
+            { hero: 'Genji', name: 'Cyberdemon', category: 'MISC', gender: 'Male' },
+            { hero: 'Hanzo', name: 'Demon', category: 'MISC', gender: 'Male' },
+            { hero: 'Junkrat', name: 'King Jamison', category: 'MISC', gender: 'Male' },
+            { hero: 'Junkrat', name: 'Hong-Hai-Er', category: 'MISC', gender: 'Male' },
+            { hero: 'Lifeweaver', name: 'Cleric', category: 'MISC', gender: 'Male' },
+            { hero: 'Lifeweaver', name: 'Phi Ta Khon', category: 'MISC', gender: 'Male' },
+            { hero: 'Lúcio', name: 'Satyr', category: 'MISC', gender: 'Male' },
+            { hero: 'Lúcio', name: 'Hermes', category: 'MISC', gender: 'Male' },
+            { hero: 'Mauga', name: 'Jet-Black', category: 'MISC', gender: 'Male' },
+            { hero: 'Ramattra', name: 'Necromancer', category: 'MISC', gender: 'Male' },
+            { hero: 'Ramattra', name: 'Poseidon', category: 'MISC', gender: 'Male' },
+            { hero: 'Reaper', name: 'Infinite Guard', category: 'MISC', gender: 'Male' },
+            { hero: 'Reinhardt', name: 'Imperious', category: 'MISC', gender: 'Male' },
+            { hero: 'Roadhog', name: 'Apocalypse', category: 'MISC', gender: 'Male' },
+            { hero: 'Sigma', name: 'Galactic Emperor', category: 'MISC', gender: 'Male' },
+            { hero: 'Soldier: 76', name: 'Infinite Annihilator', category: 'MISC', gender: 'Male' },
+            { hero: 'Winston', name: 'Tactical', category: 'MISC', gender: 'Male' },
+            { hero: 'Wrecking Ball', name: 'High-Roller', category: 'MISC', gender: 'Male' },
+            { hero: 'Zenyatta', name: 'Nutcracker', category: 'MISC', gender: 'Male' },
+        ];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const allHeroes = ['Ana', 'Ashe', 'Baptiste', 'Brigitte', 'Cassidy', 'D.Va', 'Doomfist', 'Echo', 'Genji', 'Hanzo', 'Illari', 'Junker Queen', 'Junkrat', 'Kiriko', 'Lifeweaver', 'Lúcio', 'Mauga', 'Mei', 'Mercy', 'Moira', 'Pharah', 'Ramattra', 'Reaper', 'Reinhardt', 'Roadhog', 'Sigma', 'Sojourn', 'Soldier: 76', 'Sombra', 'Symmetra', 'Torbjorn', 'Tracer', 'Widowmaker', 'Winston', 'Wrecking Ball', 'Zarya', 'Zenyatta'];
+            const heroesWithRevealing = new Set(skinData.filter(s => s.category.includes('Revealing')).map(s => s.hero));
+            const heroesWithoutRevealing = allHeroes.filter(h => !heroesWithRevealing.has(h));
+            
+            const femaleHeroes = ['Ana', 'Ashe', 'Brigitte', 'D.Va', 'Echo', 'Illari', 'Junker Queen', 'Kiriko', 'Mei', 'Mercy', 'Moira', 'Pharah', 'Sojourn', 'Sombra', 'Symmetra', 'Tracer', 'Widowmaker', 'Zarya'];
+            
+            const noRevealFemale = heroesWithoutRevealing.filter(h => femaleHeroes.includes(h) && h !== 'Ana'); 
+            const noRevealMale = heroesWithoutRevealing.filter(h => !femaleHeroes.includes(h));
+
+            document.getElementById('no-revealing-female').innerHTML = `<h3 class="text-lg font-semibold text-f472b6 mb-2 text-center">Female Heroes</h3><ul class="text-center">${['Echo', 'Mei', 'Zarya'].map(h => `<li>${h}</li>`).join('') || '<li>None</li>'}</ul>`;
+            document.getElementById('no-revealing-male').innerHTML = `<h3 class="text-lg font-semibold text-60a5fa mb-2 text-center">Male Heroes</h3><ul class="text-center">${noRevealMale.map(h => `<li>${h}</li>`).join('') || '<li>None</li>'}</ul>`;
+
+
+            const categories = {
+                'MISC': { total: 0, female: 0, male: 0 },
+                'Modern': { total: 0, female: 0, male: 0 },
+                'Revealing': { total: 0, female: 0, male: 0 },
+                'Modern & Revealing': { total: 0, female: 0, male: 0 }
+            };
+
+            let totalSkins = skinData.length;
+            let femaleSkins = skinData.filter(s => s.gender === 'Female').length;
+            let maleSkins = skinData.filter(s => s.gender === 'Male').length;
+
+            skinData.forEach(skin => {
+                if (!categories[skin.category]) return;
+                categories[skin.category].total++;
+                if (skin.gender === 'Female') categories[skin.category].female++;
+                else if (skin.gender === 'Male') categories[skin.category].male++;
+            });
+
+            const summaryContainer = document.getElementById('summary-cards');
+            summaryContainer.innerHTML = `
+                <div class="bg-[#181a1b] p-4 rounded-lg border border-gray-700">
+                    <div class="text-4xl font-bold text-white">${totalSkins}</div>
+                    <div class="text-sm text-gray-400">Total Skins Analyzed</div>
+                </div>
+                <div class="bg-[#181a1b] p-4 rounded-lg border border-gray-700">
+                    <div class="text-4xl font-bold text-f472b6">${femaleSkins}</div>
+                    <div class="text-sm text-gray-400">Female Hero Skins</div>
+                </div>
+                <div class="bg-[#181a1b] p-4 rounded-lg border border-gray-700">
+                    <div class="text-4xl font-bold text-60a5fa">${maleSkins}</div>
+                    <div class="text-sm text-gray-400">Male Hero Skins</div>
+                </div>
+            `;
+            
+            const chartContainer = document.getElementById('chart-container');
+            const maxCount = Math.max(...Object.values(categories).map(c => c.total));
+            chartContainer.innerHTML = '';
+            
+            Object.entries(categories).forEach(([name, data]) => {
+                const femaleHeight = (data.female / maxCount) * 100;
+                const maleHeight = (data.male / maxCount) * 100;
+                const bar = document.createElement('div');
+                bar.className = 'w-1/5 h-full flex flex-col-reverse items-center';
+                bar.innerHTML = `
+                    <div class="flex flex-col-reverse w-full h-full rounded-t-md overflow-hidden" style="box-shadow: 0 0 15px rgba(0,0,0,0.3);">
+                        <div class="has-tooltip chart-bar-female" style="height: ${femaleHeight}%"><div class="tooltip">Female: ${data.female}</div></div>
+                        <div class="has-tooltip chart-bar-male" style="height: ${maleHeight}%"><div class="tooltip">Male: ${data.male}</div></div>
+                    </div>
+                    <p class="mt-2 text-sm font-medium text-center text-gray-300">${name} (${data.total})</p>
+                `;
+                chartContainer.appendChild(bar);
+            });
+
+            document.getElementById('legend').innerHTML = `
+                <div class="flex items-center"><span class="w-4 h-4 rounded-full mr-2 chart-bar-female"></span>Female</div>
+                <div class="flex items-center"><span class="w-4 h-4 rounded-full mr-2 chart-bar-male"></span>Male</div>
+            `;
+            
+            const observationsContainer = document.getElementById('observations');
+            observationsContainer.innerHTML = `
+                <p><strong>The Lore is Dead, Long Live the Shop.</strong> Remember when skins felt like they were part of the world? Exploring a character's backstory or an in-game event? Now that's been thrown out for... what? A crop top and neon sneakers. It's stupidly shallow. There's no reason for Kiriko to be in streetwear, it has nothing to do with her character, her lore, or the universe. It exists for one reason: to sell a trend. They're not giving us cool lore skins that expand the world; they're giving us generic modern clothes that could be in Fortnite or any other game.</p>
+                <p><strong>The "Safe" Body Type Problem.</strong> Let's be real about who gets these revealing skins. It's a very specific, "safe," slender body type over and over. Mercy, Widowmaker, Kiriko, Ashe. When a character with a different body type gets a revealing skin, there's always a catch. Ana gets one? They literally have to age her down. Junker Queen is muscular, but her skins are all hyper-stylized metal themes, not the casual beachwear Pharah gets. And Zarya? A muscular woman who isn't conventionally slender? Zero revealing skins in OW2. It's a blatant pattern of only sexualizing one type of body.</p>
+                <p><strong>It's Not a Feeling, It's the Business Model.</strong> At the end of the day, this isn't an accident. They know that Gooner BS and trendy modern clothes sell, so they pump it out 24/7 for the characters they think will sell it best. It all feels the same at this point, and this data proves it's a deliberate, targeted strategy that's making the game's art style feel cheap and repetitive, leaving a huge chunk of the roster and any body diversity in the dust.</p>
+            `;
+
+            const tableBody = document.getElementById('raw-data-body');
+            tableBody.innerHTML = '';
+            skinData.sort((a,b) => a.hero.localeCompare(b.hero) || a.name.localeCompare(b.name)).forEach(skin => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">${skin.hero}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${skin.name}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">${skin.category}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        });
+    </script>
+</body>
+</html>
+
